@@ -5,19 +5,30 @@ on:
     branches: [ main ]
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Preparar archivos
       run: mkdir -p build && cp -r src/* build/
-    
-    - name: Deploy a GitHub Pages
-      uses: peaceiris/actions-gh-pages@v4
+
+    - name: Configurar GitHub Pages
+      uses: actions/configure-pages@v4
+
+    - name: Subir archivos
+      uses: actions/upload-pages-artifact@v3
       with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./build
+        path: ./build
+
+    - name: Deploy a GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
